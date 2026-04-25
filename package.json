@@ -1,0 +1,28 @@
+{
+  "name": "bmi",
+  "version": "1.0.0",
+  "description": "体重可视化桌面应用",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrispeterame/bmi.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/chrispeterame/bmi/issues"
+  },
+  "homepage": "https://github.com/chrispeterame/bmi#readme",
+  "dependencies": {
+    "chart.js": "^4.5.1"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0"
+  }
+}
