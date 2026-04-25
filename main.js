@@ -108,7 +108,20 @@ function showStartupNotification() {
   }
 }
 
+function setupAutoLaunch() {
+  const isAutoLaunchEnabled = app.getLoginItemSettings().openAtLogin;
+  
+  if (!isAutoLaunchEnabled) {
+    app.setLoginItemSettings({
+      openAtLogin: true,
+      openAsHidden: false
+    });
+    console.log('已设置开机自启动');
+  }
+}
+
 app.whenReady().then(() => {
+  setupAutoLaunch();
   createWindow();
   createTray();
   
