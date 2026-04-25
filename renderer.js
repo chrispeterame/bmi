@@ -45,6 +45,36 @@ if (!isBrowser) {
       const todayRecord = records.find(r => r.date === today);
       return todayRecord ? todayRecord.weight : null;
     },
+    saveExerciseRecords: function(records) {
+      localStorage.setItem('bmi_app_exercise_records', JSON.stringify(records));
+    },
+    loadExerciseRecords: function() {
+      const data = localStorage.getItem('bmi_app_exercise_records');
+      return data ? JSON.parse(data) : [];
+    },
+    addExerciseRecord: function(date, calories = null, duration = null) {
+      const records = this.loadExerciseRecords();
+      const existingIndex = records.findIndex(r => r.date === date);
+      
+      if (existingIndex !== -1) {
+        if (calories !== null) records[existingIndex].calories = calories;
+        if (duration !== null) records[existingIndex].duration = duration;
+      } else {
+        const newRecord = { date };
+        if (calories !== null) newRecord.calories = calories;
+        if (duration !== null) newRecord.duration = duration;
+        records.push(newRecord);
+      }
+      
+      this.saveExerciseRecords(records);
+      return records;
+    },
+    getExerciseForToday: function() {
+      const today = new Date().toISOString().split('T')[0];
+      const records = this.loadExerciseRecords();
+      const todayRecord = records.find(r => r.date === today);
+      return todayRecord ? todayRecord : null;
+    },
     isFirstRun: function() {
       return this.loadUserInfo() === null;
     },
@@ -124,6 +154,11 @@ function setupEventListeners() {
         handleRecordWeight();
       }
     });
+  }
+
+  const recordExerciseBtn = document.getElementById('record-exercise');
+  if (recordExerciseBtn) {
+    recordExerciseBtn.addEventListener('click', handleRecordExercise);
   }
 
   const tabs = document.querySelectorAll('.tab');
@@ -230,6 +265,45 @@ function showSuccessMessage() {
   }
 }
 
+function showExerciseSuccessMessage() {
+  const exerciseSuccessMessage = document.getElementById('exercise-success-message');
+  if (exerciseSuccessMessage) {
+    exerciseSuccessMessage.classList.remove('hidden');
+    setTimeout(() => {
+      exerciseSuccessMessage.classList.add('hidden');
+    }, 3000);
+  }
+}
+
+function handleRecordExercise() {
+  const today = new Date().toISOString().split('T')[0];
+  
+  const caloriesInput = document.getElementById('today-calories');
+  const durationInput = document.getElementById('today-duration');
+  
+  const calories = caloriesInput ? parseFloat(caloriesInput.value) : null;
+  const duration = durationInput ? parseFloat(durationInput.value) : null;
+  
+  if ((calories !== null && (calories < 0 || calories > 10000)) || 
+      (duration !== null && (duration < 0 || duration > 1440))) {
+    alert('请输入有效的运动数据！（卡路里：0-10000，时长：0-1440分钟）');
+    return;
+  }
+  
+  if (calories === null && duration === null) {
+    alert('请至少输入一项运动数据！');
+    return;
+  }
+  
+  dataStore.addExerciseRecord(today, calories, duration);
+  
+  showExerciseSuccessMessage();
+  updateExerciseRecordStatus();
+  
+  if (caloriesInput) caloriesInput.value = '';
+  if (durationInput) durationInput.value = '';
+}
+
 function loadAndDisplayData() {
   displayUserInfo();
   const todayWeight = dataStore.getWeightForToday();
@@ -239,6 +313,64 @@ function loadAndDisplayData() {
   updateRecordsList();
   initializeChart();
   updateWeightRecordStatus();
+  updateExerciseRecordStatus();
+}
+
+function updateExerciseRecordStatus() {
+  const todayExercise = dataStore.getExerciseForToday();
+  const exerciseInputArea = document.getElementById('exercise-input-area');
+  const exerciseRecordedMessage = document.getElementById('exercise-recorded-message');
+  const todayRecordedCalories = document.getElementById('today-recorded-calories');
+  const todayRecordedDuration = document.getElementById('today-recorded-duration');
+  const caloriesInput = document.getElementById('today-calories');
+  const durationInput = document.getElementById('today-duration');
+  const recordExerciseBtn = document.getElementById('record-exercise');
+
+  if (todayExercise && (todayExercise.calories !== undefined || todayExercise.duration !== undefined)) {
+    if (exerciseInputArea) {
+      exerciseInputArea.classList.add('hidden');
+    }
+    if (exerciseRecordedMessage) {
+      exerciseRecordedMessage.classList.remove('hidden');
+    }
+    if (todayRecordedCalories && todayExercise.calories !== undefined) {
+      todayRecordedCalories.textContent = todayExercise.calories;
+    } else if (todayRecordedCalories) {
+      todayRecordedCalories.textContent = '-';
+    }
+    if (todayRecordedDuration && todayExercise.duration !== undefined) {
+      todayRecordedDuration.textContent = todayExercise.duration;
+    } else if (todayRecordedDuration) {
+      todayRecordedDuration.textContent = '-';
+    }
+    if (caloriesInput) {
+      caloriesInput.disabled = true;
+    }
+    if (durationInput) {
+      durationInput.disabled = true;
+    }
+    if (recordExerciseBtn) {
+      recordExerciseBtn.disabled = true;
+    }
+  } else {
+    if (exerciseInputArea) {
+      exerciseInputArea.classList.remove('hidden');
+    }
+    if (exerciseRecordedMessage) {
+      exerciseRecordedMessage.classList.add('hidden');
+    }
+    if (caloriesInput) {
+      caloriesInput.disabled = false;
+      caloriesInput.value = '';
+    }
+    if (durationInput) {
+      durationInput.disabled = false;
+      durationInput.value = '';
+    }
+    if (recordExerciseBtn) {
+      recordExerciseBtn.disabled = false;
+    }
+  }
 }
 
 function updateWeightRecordStatus() {
