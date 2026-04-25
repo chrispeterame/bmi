@@ -193,6 +193,14 @@ function handleSaveUserInfo() {
 }
 
 function handleRecordWeight() {
+  const today = new Date().toISOString().split('T')[0];
+  
+  const todayWeight = dataStore.getWeightForToday();
+  if (todayWeight) {
+    alert('今天已经记录过体重了！每天只能记录一次。');
+    return;
+  }
+
   const todayWeightInput = document.getElementById('today-weight');
   const weight = parseFloat(todayWeightInput.value);
 
@@ -201,13 +209,13 @@ function handleRecordWeight() {
     return;
   }
 
-  const today = new Date().toISOString().split('T')[0];
   dataStore.addWeightRecord(today, weight);
 
   showSuccessMessage();
   updateBMI(weight);
   updateRecordsList();
   updateChart();
+  updateWeightRecordStatus();
 
   todayWeightInput.value = '';
 }
@@ -226,11 +234,52 @@ function loadAndDisplayData() {
   displayUserInfo();
   const todayWeight = dataStore.getWeightForToday();
   if (todayWeight) {
-    document.getElementById('today-weight').value = todayWeight;
     updateBMI(todayWeight);
   }
   updateRecordsList();
   initializeChart();
+  updateWeightRecordStatus();
+}
+
+function updateWeightRecordStatus() {
+  const todayWeight = dataStore.getWeightForToday();
+  const weightInputArea = document.getElementById('weight-input-area');
+  const recordedMessage = document.getElementById('recorded-message');
+  const todayRecordedWeight = document.getElementById('today-recorded-weight');
+  const todayWeightInput = document.getElementById('today-weight');
+  const recordWeightBtn = document.getElementById('record-weight');
+
+  if (todayWeight) {
+    if (weightInputArea) {
+      weightInputArea.classList.add('hidden');
+    }
+    if (recordedMessage) {
+      recordedMessage.classList.remove('hidden');
+    }
+    if (todayRecordedWeight) {
+      todayRecordedWeight.textContent = todayWeight;
+    }
+    if (todayWeightInput) {
+      todayWeightInput.disabled = true;
+    }
+    if (recordWeightBtn) {
+      recordWeightBtn.disabled = true;
+    }
+  } else {
+    if (weightInputArea) {
+      weightInputArea.classList.remove('hidden');
+    }
+    if (recordedMessage) {
+      recordedMessage.classList.add('hidden');
+    }
+    if (todayWeightInput) {
+      todayWeightInput.disabled = false;
+      todayWeightInput.value = '';
+    }
+    if (recordWeightBtn) {
+      recordWeightBtn.disabled = false;
+    }
+  }
 }
 
 function displayUserInfo() {
