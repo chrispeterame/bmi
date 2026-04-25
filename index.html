@@ -306,6 +306,149 @@
       animation: fadeIn 0.5s;
     }
 
+    /* 已记录提示 */
+    .recorded-message {
+      background: #fff3cd;
+      color: #856404;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      text-align: center;
+      border: 1px solid #ffeeba;
+    }
+
+    .recorded-weight {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    /* 每日问卷样式 */
+    .daily-questionnaire-section {
+      background: #f8f9fa;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .questionnaire-title {
+      font-size: 1.3rem;
+      color: #333;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+    }
+
+    .questionnaire-item {
+      margin-bottom: 20px;
+    }
+
+    .questionnaire-item.required .form-group label::after {
+      content: ' *';
+      color: #f5576c;
+      font-weight: bold;
+    }
+
+    .questionnaire-item.optional .form-group label::after {
+      content: ' (选填)';
+      color: #666;
+      font-size: 0.9rem;
+      font-weight: normal;
+    }
+
+    .questionnaire-input-group {
+      display: flex;
+      gap: 15px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .questionnaire-input-group .form-group {
+      flex: 1;
+      min-width: 150px;
+      margin-bottom: 0;
+    }
+
+    .questionnaire-input-group .btn {
+      width: auto;
+      padding: 12px 40px;
+    }
+
+    .questionnaire-recorded-message {
+      background: #fff3cd;
+      color: #856404;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      text-align: center;
+      border: 1px solid #ffeeba;
+    }
+
+    .questionnaire-recorded-value {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    /* 广告位样式 - 显眼但面积适中 */
+    .ad-banner {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      padding: 15px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .ad-banner-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .ad-banner-icon {
+      font-size: 2rem;
+    }
+
+    .ad-banner-text {
+      text-align: left;
+    }
+
+    .ad-banner-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    .ad-banner-description {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .ad-banner-coming-soon {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    /* 禁用状态 */
+    .btn:disabled,
+    .btn.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    input:disabled,
+    select:disabled {
+      background-color: #e9ecef;
+      cursor: not-allowed;
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -374,20 +517,69 @@
           </div>
         </div>
 
-        <!-- 今日体重记录 -->
-        <div class="weight-input-section">
-          <h3 class="section-title" style="border-bottom: none; margin-bottom: 15px; padding-bottom: 0;">
-            记录今日体重
-          </h3>
-          <div class="weight-input-group">
-            <div class="form-group">
-              <label for="today-weight">今日体重 (公斤)</label>
-              <input type="number" id="today-weight" placeholder="请输入今日体重 (kg)" min="20" max="300" step="0.1">
+        <!-- 广告位 - 显眼但面积适中 -->
+        <div class="ad-banner">
+          <div class="ad-banner-content">
+            <div class="ad-banner-icon">⌚</div>
+            <div class="ad-banner-text">
+              <div class="ad-banner-title">智能运动手环 - 即将上市</div>
+              <div class="ad-banner-description">精准监测运动数据，助您健康生活每一天</div>
             </div>
-            <button id="record-weight" class="btn">记录体重</button>
+            <div class="ad-banner-coming-soon">敬请期待</div>
           </div>
+        </div>
+
+        <!-- 每日问卷 -->
+        <div class="daily-questionnaire-section">
+          <h3 class="questionnaire-title">📋 每日健康问卷</h3>
+          
+          <div id="questionnaire-input-area">
+            <!-- 体重 - 必填项 -->
+            <div class="questionnaire-item required">
+              <div class="form-group">
+                <label for="today-weight">今日体重 (公斤)</label>
+                <input type="number" id="today-weight" placeholder="请输入今日体重 (kg)" min="20" max="300" step="0.1">
+              </div>
+            </div>
+            
+            <!-- 运动消耗 - 选填项 -->
+            <div class="questionnaire-item optional">
+              <div class="form-group">
+                <label for="today-calories">今日运动消耗 (卡路里)</label>
+                <input type="number" id="today-calories" placeholder="请输入今日运动消耗卡路里 (可选)" min="0" max="10000" step="1">
+              </div>
+            </div>
+            
+            <!-- 运动时长 - 选填项 -->
+            <div class="questionnaire-item optional">
+              <div class="form-group">
+                <label for="today-duration">今日运动时长 (分钟)</label>
+                <input type="number" id="today-duration" placeholder="请输入今日运动时长 (可选)" min="0" max="1440" step="1">
+              </div>
+            </div>
+            
+            <!-- 提交按钮 -->
+            <div class="questionnaire-input-group">
+              <button id="record-daily" class="btn">提交今日记录</button>
+            </div>
+          </div>
+          
+          <!-- 已记录提示 -->
+          <div id="questionnaire-recorded-message" class="questionnaire-recorded-message hidden">
+            📝 今日已完成问卷记录<br>
+            <small>体重：<span class="questionnaire-recorded-value" id="today-recorded-weight">-</span> kg</small>
+            <span id="recorded-calories-section" class="hidden">
+              <br><small>运动消耗：<span class="questionnaire-recorded-value" id="today-recorded-calories">-</span> 卡路里</small>
+            </span>
+            <span id="recorded-duration-section" class="hidden">
+              <br><small>运动时长：<span class="questionnaire-recorded-value" id="today-recorded-duration">-</span> 分钟</small>
+            </span>
+            <br><small>每天只能记录一次，明天再来更新吧！</small>
+          </div>
+          
+          <!-- 成功提示 -->
           <div id="success-message" class="success-message hidden">
-            ✅ 体重记录成功！
+            ✅ 记录提交成功！
           </div>
         </div>
 

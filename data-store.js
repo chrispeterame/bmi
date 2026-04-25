@@ -9,10 +9,12 @@ if (!isBrowser) {
 const DATA_DIR = !isBrowser ? path.join(__dirname, 'data') : null;
 const USER_INFO_FILE = !isBrowser ? path.join(DATA_DIR, 'user-info.json') : null;
 const WEIGHT_RECORDS_FILE = !isBrowser ? path.join(DATA_DIR, 'weight-records.json') : null;
+const EXERCISE_RECORDS_FILE = !isBrowser ? path.join(DATA_DIR, 'exercise-records.json') : null;
 
 const STORAGE_KEYS = {
   USER_INFO: 'bmi_app_user_info',
-  WEIGHT_RECORDS: 'bmi_app_weight_records'
+  WEIGHT_RECORDS: 'bmi_app_weight_records',
+  EXERCISE_RECORDS: 'bmi_app_exercise_records'
 };
 
 function ensureDataDirExists() {
@@ -111,6 +113,53 @@ function getBMICategory(bmi) {
   }
 }
 
+function saveExerciseRecords(records) {
+  if (isBrowser) {
+    localStorage.setItem(STORAGE_KEYS.EXERCISE_RECORDS, JSON.stringify(records));
+  } else {
+    ensureDataDirExists();
+    fs.writeFileSync(EXERCISE_RECORDS_FILE, JSON.stringify(records, null, 2));
+  }
+}
+
+function loadExerciseRecords() {
+  if (isBrowser) {
+    const data = localStorage.getItem(STORAGE_KEYS.EXERCISE_RECORDS);
+    return data ? JSON.parse(data) : [];
+  } else {
+    if (fs.existsSync(EXERCISE_RECORDS_FILE)) {
+      const data = fs.readFileSync(EXERCISE_RECORDS_FILE, 'utf8');
+      return JSON.parse(data);
+    }
+    return [];
+  }
+}
+
+function addExerciseRecord(date, calories = null, duration = null) {
+  const records = loadExerciseRecords();
+  const existingIndex = records.findIndex(r => r.date === date);
+  
+  if (existingIndex !== -1) {
+    if (calories !== null) records[existingIndex].calories = calories;
+    if (duration !== null) records[existingIndex].duration = duration;
+  } else {
+    const newRecord = { date };
+    if (calories !== null) newRecord.calories = calories;
+    if (duration !== null) newRecord.duration = duration;
+    records.push(newRecord);
+  }
+  
+  saveExerciseRecords(records);
+  return records;
+}
+
+function getExerciseForToday() {
+  const today = new Date().toISOString().split('T')[0];
+  const records = loadExerciseRecords();
+  const todayRecord = records.find(r => r.date === today);
+  return todayRecord ? todayRecord : null;
+}
+
 if (!isBrowser) {
   module.exports = {
     saveUserInfo,
@@ -119,6 +168,10 @@ if (!isBrowser) {
     loadWeightRecords,
     addWeightRecord,
     getWeightForToday,
+    saveExerciseRecords,
+    loadExerciseRecords,
+    addExerciseRecord,
+    getExerciseForToday,
     isFirstRun,
     calculateBMI,
     getBMICategory
