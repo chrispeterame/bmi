@@ -306,6 +306,37 @@
       animation: fadeIn 0.5s;
     }
 
+    /* 已记录提示 */
+    .recorded-message {
+      background: #fff3cd;
+      color: #856404;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      text-align: center;
+      border: 1px solid #ffeeba;
+    }
+
+    .recorded-weight {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    /* 禁用状态 */
+    .btn:disabled,
+    .btn.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    input:disabled,
+    select:disabled {
+      background-color: #e9ecef;
+      cursor: not-allowed;
+    }
+
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -379,12 +410,18 @@
           <h3 class="section-title" style="border-bottom: none; margin-bottom: 15px; padding-bottom: 0;">
             记录今日体重
           </h3>
-          <div class="weight-input-group">
-            <div class="form-group">
-              <label for="today-weight">今日体重 (公斤)</label>
-              <input type="number" id="today-weight" placeholder="请输入今日体重 (kg)" min="20" max="300" step="0.1">
+          <div id="weight-input-area">
+            <div class="weight-input-group">
+              <div class="form-group">
+                <label for="today-weight">今日体重 (公斤)</label>
+                <input type="number" id="today-weight" placeholder="请输入今日体重 (kg)" min="20" max="300" step="0.1">
+              </div>
+              <button id="record-weight" class="btn">记录体重</button>
             </div>
-            <button id="record-weight" class="btn">记录体重</button>
+          </div>
+          <div id="recorded-message" class="recorded-message hidden">
+            📝 今日已记录体重：<span class="recorded-weight" id="today-recorded-weight">-</span> kg<br>
+            <small>每天只能记录一次体重，明天再来更新吧！</small>
           </div>
           <div id="success-message" class="success-message hidden">
             ✅ 体重记录成功！
